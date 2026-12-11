@@ -207,3 +207,6 @@ Updated order_manager.py to be compatible with models.py
 
 12/11/2026 1:45 PM Steven Law
 Fixed syntax errors in models.py (f9e0dfd). Added the listing edit route and edit page for FR-03 (9b83b01, 1b4b708, 6181f05, 9240586), the create listing page (1d0d4e7), the orders blueprint declaration so the app starts (a0531ed), and listing tests T-L1 to T-L8 (0f5edd6).
+
+12/11/2026 4:19 PM Steven Law
+Merged Noah's PR #2 (3c320bc) and moved order_manager.py into src/app so its imports resolve (5be07fe). Resolved the merge conflicts on Derrick's PR #3 (6a4613f), reviewed it and merged it (d1fa12a). Ran tests T-L1 to T-L8 on main after the merge: 10 passed. In the P3 report, wrote 2.1 and 2.2, added the FR-03 row to 3.3, and filled in my 0.2 row and 8 entry. Made the P3 demo slide deck and wrote the problem and scope slides. Used Claude to assist with code, tests, the report sections and the slides; checked the output by running the tests and reviewing each change.

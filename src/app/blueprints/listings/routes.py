@@ -143,6 +143,88 @@ def create():
     )
 
 
+@listings_bp.route("/listings/<int:listing_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(listing_id: int):
+    """Edit an available listing owned by the current user (FR-03)."""
+    book = db.session.get(Listing, listing_id)
+    if not book or book.status == ListingStatus.REMOVED.value:
+        abort(404)
+
+    if book.seller_id != current_user.id:
+        flash("You can only edit your own listings.", "danger")
+        return redirect(url_for("listings.index"))
+
+    if book.status != ListingStatus.AVAILABLE.value:
+        flash("Reserved or sold listings cannot be edited.", "warning")
+        return redirect(url_for("listings.my_listings"))
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        author = request.form.get("author", "").strip()
+        edition = request.form.get("edition", "").strip() or None
+        raw_isbn = request.form.get("isbn", "")
+        course_code = request.form.get("course_code", "").strip().upper() or None
+        condition = request.form.get("condition", BookCondition.GOOD.value)
+        raw_price = request.form.get("price", "")
+        description = request.form.get("description", "").strip() or None
+
+        isbn = _normalize_isbn(raw_isbn)
+        price_cents = _parse_price_cents(raw_price)
+
+        # Same validation rules as create()
+        errors = []
+        if not title or not author:
+            errors.append("Book title and author are required.")
+        if len(isbn) not in (10, 13):
+            errors.append("ISBN must be 10 or 13 characters (hyphens optional).")
+        if condition not in VALID_CONDITIONS:
+            errors.append("Please select a valid book condition.")
+        if price_cents is None:
+            errors.append("Please enter a valid price between $0.00 and $9,999.99.")
+
+        if errors:
+            for err in errors:
+                flash(err, "danger")
+            return render_template(
+                "listings/edit.html",
+                book=book,
+                conditions=VALID_CONDITIONS,
+                form_data=request.form,
+            )
+
+        book.title = title
+        book.author = author
+        book.edition = edition
+        book.isbn = isbn
+        book.course_code = course_code
+        book.condition = condition
+        book.price_cents = price_cents
+        book.description = description
+        db.session.commit()
+
+        flash(f"Updated '{book.title}'.", "success")
+        return redirect(url_for("listings.detail", listing_id=book.id))
+
+    # GET: pre-fill the form with the current values
+    form_data = {
+        "title": book.title,
+        "author": book.author,
+        "edition": book.edition or "",
+        "isbn": book.isbn,
+        "course_code": book.course_code or "",
+        "condition": book.condition,
+        "price": f"{book.price_cents / 100:.2f}",
+        "description": book.description or "",
+    }
+    return render_template(
+        "listings/edit.html",
+        book=book,
+        conditions=VALID_CONDITIONS,
+        form_data=form_data,
+    )
+
+
 @listings_bp.route("/my-listings")
 @login_required
 def my_listings():

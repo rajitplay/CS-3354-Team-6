@@ -70,7 +70,7 @@ class Listing(db.Model):
     __tablename__ = "listings"
     __table_args__ = (
         CheckConstraint("price_cents >= 0", name="ck_listing_price_non_negative"),
-  )
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     seller_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)

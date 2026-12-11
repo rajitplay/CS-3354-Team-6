@@ -29,6 +29,7 @@
           <td><strong>{{ book.status|capitalize }}</strong></td>
           <td>
             {% if book.status == 'available' %}
+              <a href="{{ url_for('listings.edit', listing_id=book.id) }}" role="button" class="outline" style="padding: 0.25rem 0.6rem;">Edit</a>
               <form method="post" action="{{ url_for('listings.remove', listing_id=book.id) }}" style="margin: 0;">
                 <button type="submit" class="outline secondary" style="padding: 0.25rem 0.6rem;">Remove</button>
               </form>

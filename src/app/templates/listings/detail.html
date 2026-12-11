@@ -29,6 +29,7 @@
     {% if book.status != 'available' %}
       <button disabled>Currently {{ book.status|capitalize }}</button>
     {% elif current_user.is_authenticated and current_user.id == book.seller_id %}
+      <a href="{{ url_for('listings.edit', listing_id=book.id) }}" role="button" class="outline">Edit Listing</a>
       <form method="post" action="{{ url_for('listings.remove', listing_id=book.id) }}" style="margin: 0;">
         <button type="submit" class="secondary outline">Remove Listing</button>
       </form>

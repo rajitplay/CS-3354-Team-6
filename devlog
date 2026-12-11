@@ -153,3 +153,6 @@ Added the measurement method and the ADR-02 link to the S-01 README, with AI ass
 
 11/8/2026 11:10 PM  Abhishek Vemuri
 Reviewed Section 7.1 (ADR-01 to ADR-03) for errors, with AI assistance (Claude); reported the fixes needed in issue #__.
+
+12/10/2026 6:42 PM Rajit Ravindran
+Created Flask App Skeleton for P3

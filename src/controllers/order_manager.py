@@ -1,113 +1,133 @@
-from datetime import datetime, timedelta
-from models import db, Listing, Reservation, Payment, Notice
+from datetime import datetime, timedelta, timezone
+from flask import current_app
+from .extensions import db
+from .models import Listing, ListingStatus, Order, OrderStatus
 
-HOLD_MINUTES = 10
+DEFAULT_HOLD_MINUTES = 10
+
+
+def _get_hold_minutes() -> int:
+    return int(current_app.config.get("RESERVATION_HOLD_MINUTES", DEFAULT_HOLD_MINUTES))
+
 
 def release_expired_holds(listing_id=None):
-    now = datetime.utcnow()
-    query = Reservation.query.filter(
-        Reservation.state == "Held",
-        Reservation.hold_ends_at < now
+    query = Order.query.filter(
+        Order.status == OrderStatus.PENDING_PAYMENT.value,
+        Order.reserved_until.isnot(None),
     )
     if listing_id is not None:
-        query = query.filter(Reservation.listing_id == listing_id)
+        query = query.filter(Order.listing_id == listing_id)
 
-    expired = query.all()
-    for res in expired:
-        res.state = "Released"
-    if expired:
+    changed = False
+    for order in query.all():
+        if order.is_reservation_expired:
+            order.status = OrderStatus.EXPIRED.value
+            if order.listing and order.listing.status == ListingStatus.RESERVED.value:
+                order.listing.status = ListingStatus.AVAILABLE.value
+            changed = True
+
+    if changed:
         db.session.commit()
 
 def create_hold(listing_id, buyer_id):
     release_expired_holds(listing_id)
-
-    listing = db.session.query(Listing).filter_by(id=listing_id).with_for_update().first()
+    listing = (
+        db.session.query(Listing)
+        .filter_by(id=listing_id)
+        .with_for_update()
+        .first()
+    )
     if not listing:
         return {"error": "Listing not found"}, 404
     if listing.seller_id == buyer_id:
         return {"error": "Cannot reserve your own listing"}, 400
-    if listing.status != "Available":
+    if listing.status != ListingStatus.AVAILABLE.value:
         return {"error": "Listing is no longer available"}, 409
 
-    active = Reservation.query.filter(
-        Reservation.listing_id == listing_id,
-        Reservation.state.in_(["Held", "Paid"])
-    ).first()
-    if active:
-        return {"error": "Listing is currently held by another buyer"}, 409
+    existing = Order.query.filter_by(listing_id=listing_id).first()
+    if existing:
+        if existing.status in (
+            OrderStatus.PENDING_PAYMENT.value,
+            OrderStatus.PAID_ESCROW.value,
+            OrderStatus.COMPLETED.value,
+        ):
+            return {"error": "Listing is currently held or purchased"}, 409
+        db.session.delete(existing)
+        db.session.flush()
 
-    now = datetime.utcnow()
-    hold_ends = now + timedelta(minutes=HOLD_MINUTES)
-    reservation = Reservation(
-        listing_id=listing_id,
+    now = datetime.now(timezone.utc)
+    reserved_until = now + timedelta(minutes=_get_hold_minutes())
+
+    order = Order(
+        listing_id=listing.id,
         buyer_id=buyer_id,
-        reserved_at=now,
-        hold_ends_at=hold_ends,
-        state="Held"
+        amount_cents=listing.price_cents,
+        status=OrderStatus.PENDING_PAYMENT.value,
+        reserved_until=reserved_until,
     )
-    db.session.add(reservation)
+    listing.status = ListingStatus.RESERVED.value
+
+    db.session.add(order)
     db.session.commit()
 
     return {
-        "reservation_id": reservation.id,
+        "order_id": order.id,
         "listing_id": listing.id,
-        "amount": listing.price,
-        "state": reservation.state,
-        "hold_ends_at": hold_ends.isoformat() + "Z"
+        "amount_cents": order.amount_cents,
+        "status": order.status,
+        "reserved_until": reserved_until.isoformat(),
     }, 201
 
-def cancel_hold(reservation_id, buyer_id):
-    reservation = Reservation.query.get(reservation_id)
-    if not reservation or reservation.buyer_id != buyer_id:
-        return {"error": "Reservation not found"}, 404
-    if reservation.state != "Held":
+def cancel_hold(order_id, buyer_id):
+    order = db.session.get(Order, order_id)
+    if not order or order.buyer_id != buyer_id:
+        return {"error": "Order not found"}, 404
+    if order.status != OrderStatus.PENDING_PAYMENT.value:
         return {"error": "Only active holds can be cancelled"}, 400
 
-    reservation.state = "Released"
+    order.status = OrderStatus.CANCELLED.value
+    if order.listing:
+        order.listing.status = ListingStatus.AVAILABLE.value
     db.session.commit()
-    return {"reservation_id": reservation.id, "state": "Released"}, 200
 
-def handle_payment_result(reservation_id, amount, result, stripe_session_id=None):
+    return {"order_id": order.id, "status": order.status}, 200
+
+
+def handle_payment_result(
+    order_id, result, checkout_session_id=None, payment_intent_id=None
+):
     release_expired_holds()
-    reservation = Reservation.query.get(reservation_id)
-    if not reservation:
-        return {"error": "Reservation not found"}, 404
-    if reservation.state != "Held":
-        return {"error": f"Reservation is already {reservation.state}"}, 409
+    order = db.session.get(Order, order_id)
+    if not order:
+        return {"error": "Order not found"}, 404
+    if order.status != OrderStatus.PENDING_PAYMENT.value:
+        return {"error": f"Order is already {order.status}"}, 409
 
-    payment = Payment(
-        reservation_id=reservation.id,
-        amount=amount,
-        result=result,
-        stripe_session_id=stripe_session_id
-    )
-    db.session.add(payment)
+    if checkout_session_id:
+        order.checkout_session_id = checkout_session_id
+    if payment_intent_id:
+        order.payment_intent_id = payment_intent_id
 
     if result == "Succeeded":
-        reservation.state = "Paid"
-        listing = reservation.listing
-        listing.status = "Reserved"
-
-        notice = Notice(
-            student_id=listing.seller_id,
-            reservation_id=reservation.id,
-            message=f"Your listing '{listing.textbook.title}' has been reserved and paid for."
-        )
-        db.session.add(notice)
+        order.status = OrderStatus.PAID_ESCROW.value
+        order.paid_at = datetime.now(timezone.utc)
+        order.listing.status = ListingStatus.RESERVED.value
         db.session.commit()
 
         return {
-            "status": "Reserved",
-            "reservation_id": reservation.id,
-            "title": listing.textbook.title,
-            "price_paid": amount,
-            "seller_name": listing.seller.name,
-            "seller_email": listing.seller.utd_email
+            "status": order.status,
+            "order_id": order.id,
+            "title": order.listing.title,
+            "amount_cents": order.amount_cents,
+            "seller_name": order.listing.seller.full_name,
+            "seller_email": order.listing.seller.email,
         }, 200
 
     db.session.commit()
     return {
-        "status": "Payment not completed",
+        "status": "payment_not_completed",
         "result": result,
-        "hold_ends_at": reservation.hold_ends_at.isoformat() + "Z"
+        "reserved_until": (
+            order.reserved_until.isoformat() if order.reserved_until else None
+        ),
     }, 402

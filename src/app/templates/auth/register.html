@@ -1,1 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Register | BookBridge UTD{% endblock %}
 
+{% block content %}
+<article style="max-width: 480px; margin: 2rem auto;">
+  <header>
+    <h2 style="margin-bottom: 0.25rem;">Create a BookBridge Account</h2>
+    <small>Exclusively for UT Dallas students with a valid <code>@utdallas.edu</code> email.</small>
+  </header>
+
+  <form method="post" action="{{ url_for('auth.register') }}">
+    <label for="full_name">Full Name
+      <input
+        type="text"
+        id="full_name"
+        name="full_name"
+        value="{{ full_name or '' }}"
+        placeholder="Temoc Comet"
+        required
+      >
+    </label>
+
+    <label for="email">UTD Email Address
+      <input
+        type="email"
+        id="email"
+        name="email"
+        value="{{ email or '' }}"
+        placeholder="abc123456@utdallas.edu"
+        pattern="^[a-zA-Z0-9._%+-]+@utdallas\.edu$"
+        title="Must be a valid @utdallas.edu email address"
+        required
+      >
+    </label>
+
+    <label for="password">Password (min. 8 characters)
+      <input
+        type="password"
+        id="password"
+        name="password"
+        minlength="8"
+        required
+      >
+    </label>
+
+    <label for="confirm_password">Confirm Password
+      <input
+        type="password"
+        id="confirm_password"
+        name="confirm_password"
+        minlength="8"
+        required
+      >
+    </label>
+
+    <button type="submit" style="width: 100%;">Create UTD Student Account</button>
+  </form>
+
+  <footer>
+    <small>Already have an account? <a href="{{ url_for('auth.login') }}">Log in here</a>.</small>
+  </footer>
+</article>
+{% endblock %}

@@ -1,1 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Log In | BookBridge UTD{% endblock %}
 
+{% block content %}
+<article style="max-width: 440px; margin: 2rem auto;">
+  <header>
+    <h2 style="margin-bottom: 0.25rem;">Log In to BookBridge</h2>
+    <small>Sign in with your UTD NetID or <code>@utdallas.edu</code> email.</small>
+  </header>
+
+  <form method="post">
+    <label for="identifier">UTD NetID or Email
+      <input
+        type="text"
+        id="identifier"
+        name="identifier"
+        value="{{ identifier or '' }}"
+        placeholder="abc123456 or abc123456@utdallas.edu"
+        autofocus
+        required
+      >
+    </label>
+
+    <label for="password">Password
+      <input
+        type="password"
+        id="password"
+        name="password"
+        required
+      >
+    </label>
+
+    <label for="remember">
+      <input type="checkbox" id="remember" name="remember" value="1">
+      Keep me signed in for 7 days
+    </label>
+
+    <button type="submit" style="width: 100%;">Log In</button>
+  </form>
+
+  <footer>
+    <small>New to BookBridge? <a href="{{ url_for('auth.register') }}">Register with your UTD email</a>.</small>
+  </footer>
+</article>
+{% endblock %}

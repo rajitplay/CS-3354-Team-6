@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Listings | BookBridge UTD{% endblock %}
+
+{% block content %}
+<header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+  <h2>My Textbook Listings</h2>
+  <a href="{{ url_for('listings.create') }}" role="button">+ New Listing</a>
+</header>
+
+{% if books %}
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Course</th>
+        <th>Condition</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+        <tr>
+          <td><a href="{{ url_for('listings.detail', listing_id=book.id) }}">{{ book.title }}</a></td>
+          <td>{{ book.course_code or '—' }}</td>
+          <td>{{ book.condition }}</td>
+          <td>{{ book.formatted_price }}</td>
+          <td><strong>{{ book.status|capitalize }}</strong></td>
+          <td>
+            {% if book.status == 'available' %}
+              <form method="post" action="{{ url_for('listings.remove', listing_id=book.id) }}" style="margin: 0;">
+                <button type="submit" class="outline secondary" style="padding: 0.25rem 0.6rem;">Remove</button>
+              </form>
+            {% else %}
+              <small>Locked</small>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <article>
+    <p>You haven't listed any textbooks yet.</p>
+    <a href="{{ url_for('listings.create') }}" role="button">List Your First Book</a>
+  </article>
+{% endif %}
+{% endblock %}

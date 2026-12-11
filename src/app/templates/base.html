@@ -1,1 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BookBridge | UTD Textbook Exchange{% endblock %}</title>
+  <link rel="stylesheet" href="https://jsdelivr.net">
+  <style>
+    :root { --pico-primary: #e87500; } /* UTD Comet Orange accent */
+    .flash-danger { border-left: 4px solid #c62828; }
+    .flash-warning { border-left: 4px solid #ef6c00; }
+    .flash-success { border-left: 4px solid #2e7d32; }
+    .flash-info { border-left: 4px solid #1565c0; }
+  </style>
+</head>
+<body>
+  <nav class="container">
+    <ul>
+      <li><a href="{{ url_for('listings.index') }}"><strong>BookBridge UTD</strong></a></li>
+    </ul>
+    <ul>
+      <li><a href="{{ url_for('listings.index') }}">Browse Books</a></li>
+      {% if current_user.is_authenticated %}
+        <li><small>NetID: <strong>{{ current_user.netid }}</strong></small></li>
+        <li>
+          <form method="post" action="{{ url_for('auth.logout') }}" style="margin: 0;">
+            <button type="submit" class="outline secondary" style="padding: 0.35rem 0.75rem;">Logout</button>
+          </form>
+        </li>
+      {% else %}
+        <li><a href="{{ url_for('auth.login') }}">Log In</a></li>
+        <li><a href="{{ url_for('auth.register') }}" role="button">Sign Up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
 
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <article class="flash-{{ category }}" style="padding: 0.75rem 1rem;">
+            {{ message }}
+          </article>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -68,8 +68,7 @@ def load_user(user_id: str) -> User | None:
 
 class Listing(db.Model):
     __tablename__ = "listings"
-    __table_args__ = 
-  (
+    __table_args__ = (
         CheckConstraint("price_cents >= 0", name="ck_listing_price_non_negative"),
   )
 
@@ -86,19 +85,16 @@ class Listing(db.Model):
 
     # Store price in integer cents for exact compatibility with Stripe
     price_cents = db.Column(db.Integer, nullable=False)
-    status = db.Column
-    (
+    status = db.Column(
         db.String(20), default=ListingStatus.AVAILABLE.value, nullable=False, index=True
     )
 
-    created_at = db.Column
-    (
+    created_at = db.Column(
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
-    updated_at = db.Column
-    (
+    updated_at = db.Column(
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
@@ -124,15 +120,13 @@ class Order(db.Model):
     __tablename__ = "orders"
 
     id = db.Column(db.Integer, primary_key=True)
-    listing_id = db.Column
-    (
+    listing_id = db.Column(
         db.Integer, db.ForeignKey("listings.id"), unique=True, nullable=False
     )
     buyer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
 
     amount_cents = db.Column(db.Integer, nullable=False)
-    status = db.Column
-    (
+    status = db.Column(
         db.String(25), default=OrderStatus.PENDING_PAYMENT.value, nullable=False, index=True
     )
 
@@ -143,8 +137,7 @@ class Order(db.Model):
 
     reserved_until = db.Column(db.DateTime(timezone=True), nullable=True)
     paid_at = db.Column(db.DateTime(timezone=True), nullable=True)
-    created_at = db.Column
-    (
+    created_at = db.Column(
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
@@ -152,8 +145,7 @@ class Order(db.Model):
 
     listing = db.relationship("Listing", back_populates="order")
     buyer = db.relationship("User", back_populates="purchases")
-    handoff = db.relationship
-    (
+    handoff = db.relationship(
         "CampusHandoff", back_populates="order", uselist=False, cascade="all, delete-orphan"
     )
 
@@ -161,8 +153,7 @@ class Order(db.Model):
     def is_reservation_expired(self) -> bool:
         if self.status != OrderStatus.PENDING_PAYMENT.value or not self.reserved_until:
             return False
-        expiry = 
-        (
+        expiry = (
             self.reserved_until.replace(tzinfo=timezone.utc)
             if self.reserved_until.tzinfo is None
             else self.reserved_until
@@ -177,8 +168,7 @@ class CampusHandoff(db.Model):
     __tablename__ = "campus_handoffs"
 
     id = db.Column(db.Integer, primary_key=True)
-    order_id = db.Column
-    (
+    order_id = db.Column(
         db.Integer, db.ForeignKey("orders.id"), unique=True, nullable=False
     )
 

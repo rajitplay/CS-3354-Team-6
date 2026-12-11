@@ -15,3 +15,15 @@ instance/
 .vscode/
 .idea/
 .DS_Store
+
+# Additional environment protection
+.env.*
+!.env.example
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Additional database files
+*.sqlite

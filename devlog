@@ -159,3 +159,12 @@ Created Flask App Skeleton for P3
 
 12/10/2026 7:28 PM Noah Patel
 Finished and uploaded order_manager.py
+
+12/10/2026 10:50 PM Derrick Greene
+Reviewed P2 feedback and FR-06 payment requirements. Created the p3-stripe-payment feature branch and configured the Python development environment.
+
+Reviewed Noah Patel's order_manager.py in PR #2 against UC-03, FR-06, and FR-08. Submitted review comments identifying concerns with duplicate payment processing, payment amount validation, concurrent reservations, and payment expiration handling.
+
+Inspected the Flask application skeleton and identified missing database models blocking Stripe integration. Updated .gitignore to provide additional credential protection and exclude testing artifacts.
+
+Used ChatGPT to assist with requirements review, environment setup, and code review.

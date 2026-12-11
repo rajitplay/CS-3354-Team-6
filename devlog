@@ -170,3 +170,35 @@ Inspected the Flask application skeleton and identified missing database models 
 Used ChatGPT to assist with requirements review, environment setup, and code review.
 12/11/2026 12:21 AM Rajit Ravindran
 Finished and uploaded _init_.py, config.py, extensions.py, models.py, blueprints, and templates
+
+12/11/2026 1:43 PM Derrick Greene
+
+Implemented Stripe hosted Checkout integration for FR-06,
+including server-side verification of payment status, amount,
+currency, buyer identity, and checkout session identity.
+
+Integrated and tested payment processing with Noah Patel's
+reservation logic.
+
+Successfully tested a $25 Stripe sandbox payment, declined
+payment, duplicate sequential verification, simulated
+reservation expiration, and payment cancellation.
+
+Implemented cancellation confirmation using POST requests
+and CSRF tokens. Verified that GET requests preserve the
+reservation, missing tokens return HTTP 403, and valid
+tokens permit cancellation.
+
+Corrected database model syntax errors and changed the
+default reservation hold to 10 minutes (commit fd973ef).
+
+Preserved manual testing scripts and documented observed
+results, test oracles, and limitations in tests/manual/.
+
+Used ChatGPT to assist with implementation, debugging,
+security improvements, testing, and documentation.
+
+Remaining limitations include webhook processing, concurrent
+payment requests, late-payment reconciliation, and full
+browser callback integration testing.
+

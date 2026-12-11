@@ -165,3 +165,6 @@ Finished and uploaded _init_.py, config.py, extensions.py, models.py, blueprints
 
 12/11/2026 3:03 AM Noah Patel
 Updated order_manager.py to be compatible with models.py
+
+12/11/2026 1:45 PM Steven Law
+Fixed syntax errors in models.py (f9e0dfd). Added the listing edit route and edit page for FR-03 (9b83b01, 1b4b708, 6181f05, 9240586), the create listing page (1d0d4e7), the orders blueprint declaration so the app starts (a0531ed), and listing tests T-L1 to T-L8 (0f5edd6).

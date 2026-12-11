@@ -162,3 +162,6 @@ Finished and uploaded order_manager.py
 
 12/11/2026 12:21 AM Rajit Ravindran
 Finished and uploaded _init_.py, config.py, extensions.py, models.py, blueprints, and templates
+
+12/11/2026 3:03 AM Noah Patel
+Updated order_manager.py to be compatible with models.py

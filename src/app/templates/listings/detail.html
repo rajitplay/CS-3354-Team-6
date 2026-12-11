@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} | BookBridge UTD{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('listings.index') }}">&larr; Back to all textbooks</a></p>
+
+<article>
+  <header style="display: flex; justify-content: space-between; align-items: baseline;">
+    <div>
+      <h2 style="margin-bottom: 0.25rem;">{{ book.title }}</h2>
+      <small>by {{ book.author }}{% if book.edition %} &bull; {{ book.edition }} Edition{% endif %}</small>
+    </div>
+    <h3 style="margin-bottom: 0;">{{ book.formatted_price }}</h3>
+  </header>
+
+  <ul>
+    <li><strong>Status:</strong> {{ book.status|capitalize }}</li>
+    <li><strong>UTD Course:</strong> {{ book.course_code or 'Not specified' }}</li>
+    <li><strong>ISBN:</strong> <code>{{ book.isbn }}</code></li>
+    <li><strong>Condition:</strong> {{ book.condition }}</li>
+    <li><strong>Seller:</strong> {{ book.seller.full_name }} (<code>{{ book.seller.netid }}</code>)</li>
+  </ul>
+
+  {% if book.description %}
+    <p><strong>Seller Notes:</strong><br>{{ book.description }}</p>
+  {% endif %}
+
+  <footer>
+    {% if book.status != 'available' %}
+      <button disabled>Currently {{ book.status|capitalize }}</button>
+    {% elif current_user.is_authenticated and current_user.id == book.seller_id %}
+      <form method="post" action="{{ url_for('listings.remove', listing_id=book.id) }}" style="margin: 0;">
+        <button type="submit" class="secondary outline">Remove Listing</button>
+      </form>
+    {% elif current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('orders.reserve', listing_id=book.id) }}" style="margin: 0;">
+        <button type="submit">Reserve Textbook & Proceed to Payment ({{ book.formatted_price }})</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login', next=url_for('listings.detail', listing_id=book.id)) }}" role="button">
+        Log In with UTD Email to Reserve
+      </a>
+    {% endif %}
+  </footer>
+</article>
+{% endblock %}

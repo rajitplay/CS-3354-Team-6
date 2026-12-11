@@ -159,3 +159,6 @@ Created Flask App Skeleton for P3
 
 12/10/2026 7:28 PM Noah Patel
 Finished and uploaded order_manager.py
+
+12/11/2026 12:21 AM Rajit Ravindran
+Finished and uploaded _init_.py, config.py, extensions.py, models.py, blueprints, and templates

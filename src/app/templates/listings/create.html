@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sell a Textbook | BookBridge UTD{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('listings.my_listings') }}">&larr; Back to my listings</a></p>
+
+<h2>Sell a Textbook</h2>
+
+<form method="post" action="{{ url_for('listings.create') }}">
+  <label for="course_code">UTD Course
+    <input type="text" id="course_code" name="course_code" placeholder="CS 3354" value="{{ form_data.get('course_code', '') }}">
+  </label>
+
+  <label for="title">Title
+    <input type="text" id="title" name="title" required value="{{ form_data.get('title', '') }}">
+  </label>
+
+  <label for="author">Author
+    <input type="text" id="author" name="author" required value="{{ form_data.get('author', '') }}">
+  </label>
+
+  <div class="grid">
+    <label for="edition">Edition
+      <input type="text" id="edition" name="edition" placeholder="10th" value="{{ form_data.get('edition', '') }}">
+    </label>
+    <label for="isbn">ISBN
+      <input type="text" id="isbn" name="isbn" required placeholder="978-0-13-394303-0" value="{{ form_data.get('isbn', '') }}">
+    </label>
+  </div>
+
+  <div class="grid">
+    <label for="condition">Condition
+      <select id="condition" name="condition" required>
+        {% for cond in conditions %}
+          <option value="{{ cond }}" {% if form_data.get('condition', 'Good') == cond %}selected{% endif %}>{{ cond }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label for="price">Price (USD)
+      <input type="number" id="price" name="price" min="0" max="9999.99" step="0.01" required value="{{ form_data.get('price', '') }}">
+    </label>
+  </div>
+
+  <label for="description">Notes for buyers (optional)
+    <textarea id="description" name="description" rows="3">{{ form_data.get('description', '') }}</textarea>
+  </label>
+
+  <button type="submit">Post Listing</button>
+</form>
+{% endblock %}

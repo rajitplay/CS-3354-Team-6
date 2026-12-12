@@ -13,12 +13,73 @@ BookBridge is a campus textbook exchange system for UTD students. It allows stud
 - Noah Patel — Reviewer
 - Logan Tavares — Repository and Integration Organizer/Reviewer
 
+## Features Implemented
+- User registration and login using local accounts with UTD email-format validation.
+- Create, edit, and remove textbook listings.
+- Search available textbooks by course, title, and ISBN.
+- View textbook listing details and availability.
+- Reserve textbooks using a 10-minute reservation period.
+- Process payments through Stripe Hosted Checkout in test mode.
+- Verify payment results on the server before marking a listing as Reserved.
+- Prevent multiple buyers from successfully reserving the same listing.
+
+## Instructions
+- Requires Python 3.10 or newer, pip, and Git.
+- Clone the repository:
+- git clone https://github.com/rajitplay/CS-3354-Team-6.git
+- Navigate into the project:
+- cd CS-3354-Team-6
+- Install the required dependencies:
+- pip install -r src/app/requirements.txt
+- Configure environment variables:
+- Copy .env.example to .env in the repository root.
+- Add the required application secret key and Stripe test-mode secret key. Keep your .env file private and never commit credentials to GitHub.
+- Running the Application
+- Navigate to the source directory:
+- cd src
+- Start the Flask application:
+- flask --app app run --port 5001
+- Open the application in your browser:
+- http://127.0.0.1:5001
+- Register using an email address with the @utdallas.edu domain.
+
 ## Repository Layout
-- `docs/` — Project documents and reports
-- `docs/p2/` — P2 analysis and design documents
-- `docs/p2/diagrams/` — P2 diagrams
-- `docs/payment-feasibility.md` — Stripe sandbox feasibility test
-- `spikes/` — Prototype experiments and supporting evidence
+- `CS-3354-Team-6/` 
+- | 
+- |-- `docs/` 
+- |   |-- `elicitation/` 
+- |   |-- `p2/` 
+- |   |-- `P2 Link/`
+- |   |-- `ai-use-log.md` 
+- |   |-- `payment-feasibility.md` 
+- |   |-- `team-plan.md` 
+- | 
+- |-- `spikes/` 
+- |   |-- `S-01-stripe/` 
+- |      |-- `README.md` 
+- | 
+- |-- `src/` 
+- |   |-- `app/` 
+- |      |-- `blueprints/` 
+- |      |-- `services/` 
+- |      |-- `templates/` 
+- |      |-- `__init__.py` 
+- |      |-- `config.py` 
+- |      |-- `extensions.py` 
+- |      |-- `models.py` 
+- |      |-- `order_manager.py` 
+- |      |-- `requirements.txt` 
+- |      |-- `run.py` 
+- |   |-- `.gitkeep` 
+- | 
+- |-- `tests/` 
+- |      |-- `manual/` 
+- |      |-- `test_listings.py` 
+- | 
+- |-- `.env.example` 
+- |-- `.gitignore`
+- |-- `README.md` 
+- |-- `devlog`
 
 ## Conventions
 Team members should use separate branches for their work and submit pull requests for review before merging into main. GitHub issues are used to track tasks and individual contributions.

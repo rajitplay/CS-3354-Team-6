@@ -248,3 +248,40 @@ Remaining limitations include D4 (expired holds remaining
 hidden from search), webhook processing, concurrent payment
 requests, late-payment reconciliation, and unstyled JSON
 payment confirmation responses.
+
+
+12/11/2026 10:40 PM Abhishek Vemuri
+
+Wrote tests/test_reservations.py (PR #4, commit 90e7045):
+21 automated tests covering reservation and the 10-minute
+hold (T-R1 to T-R9), payment results (T-P1 to T-P6),
+handoff confirmation (T-H1 to T-H4), signed-in buyer pages
+(T-U1) and card-data storage (T-S1).
+
+Used a fake clock to test the hold at 9:59 and 10:01, and
+a fake Stripe so payment tests need no key or network.
+The 20-buyer concurrency test (T-R8) produced exactly one
+winner in 50 of 50 runs (QR-05).
+
+Tests found three defects: D4 (expired holds remain
+hidden from search), D5 (some simultaneous reservations
+crash instead of returning "no longer available") and
+D6 (missing reserve route caused HTTP 500 errors for
+signed-in buyers).
+
+Reviewed and merged Derrick Greene's PR #5 (merge commit
+143e8cc) after confirming T-U1 passes with his D6 fix.
+PR #4 was reviewed and merged by Derrick.
+
+Final run on main (b30946c): 30 passed, 1 expected
+failure (T-R5, D4). Line coverage 72%, branch coverage
+47%, mutation score 51% on order_manager.py.
+Mutation testing showed a missing check, so I added
+T-R9 (another student cannot cancel a buyer's hold).
+
+Wrote report sections 4.1 to 4.5.
+
+Used Claude to assist with writing the tests and drafting
+the report sections. Verified each test's expected result
+against the P2 requirement or use-case step it cites, and
+ran the full suite on main.

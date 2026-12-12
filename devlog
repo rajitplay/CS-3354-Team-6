@@ -210,3 +210,41 @@ Fixed syntax errors in models.py (f9e0dfd). Added the listing edit route and edi
 
 12/11/2026 4:19 PM Steven Law
 Merged Noah's PR #2 (3c320bc) and moved order_manager.py into src/app so its imports resolve (5be07fe). Resolved the merge conflicts on Derrick's PR #3 (6a4613f), reviewed it and merged it (d1fa12a). Ran tests T-L1 to T-L8 on main after the merge: 10 passed. In the P3 report, wrote 2.1 and 2.2, added the FR-03 row to 3.3, and filled in my 0.2 row and 8 entry. Made the P3 demo slide deck and wrote the problem and scope slides. Used Claude to assist with code, tests, the report sections and the slides; checked the output by running the tests and reviewing each change.
+
+12/11/2026 Derrick Greene
+
+Performed end-to-end browser testing of the integrated
+BookBridge application after PR #3 was merged.
+
+Identified and fixed two integration defects:
+- D6: Missing orders.reserve route caused HTTP 500 errors
+  for authenticated buyers.
+- Stripe callback URLs incorrectly pointed to localhost
+  instead of the GitHub Codespaces forwarded address.
+
+Connected the reservation route to Noah Patel's create_hold()
+function and the existing Stripe Checkout implementation.
+Implemented dynamic Codespaces success and cancellation URLs.
+
+Recovered an existing $25 sandbox payment using server-side
+payment verification without initiating another payment.
+
+Successfully completed a separate $30 end-to-end browser
+transaction, including reservation, Stripe Checkout,
+automatic callback, payment verification, and display of
+seller contact information.
+
+Verified both database orders had paid_escrow status and
+both associated textbook listings had reserved status.
+
+Ran the existing automated regression suite:
+10 passed in 2.87 seconds.
+
+Used ChatGPT to assist with debugging, implementation,
+test procedures, and documentation. Verified the changes
+through actual browser transactions and database inspection.
+
+Remaining limitations include D4 (expired holds remaining
+hidden from search), webhook processing, concurrent payment
+requests, late-payment reconciliation, and unstyled JSON
+payment confirmation responses.

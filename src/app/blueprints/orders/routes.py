@@ -1,3 +1,4 @@
+import os
 from flask import Blueprint, jsonify, redirect, request, url_for, session, render_template_string
 import secrets
 from flask_login import login_required, current_user
@@ -13,6 +14,14 @@ orders_bp = Blueprint("orders", __name__, url_prefix="/orders")
 @orders_bp.route("/<int:order_id>/checkout", methods=["POST"])
 @login_required
 def checkout(order_id):
+    codespace = os.getenv("CODESPACE_NAME")
+    domain = os.getenv("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+
+    base_url = (
+        f"https://{codespace}-5000.{domain}"
+        if codespace and domain else None
+    )
+
     success_url = url_for(
         "orders.payment_success",
         order_id=order_id,
@@ -24,6 +33,15 @@ def checkout(order_id):
         order_id=order_id,
         _external=True,
     )
+
+    if base_url:
+        success_url = base_url + url_for(
+            "orders.payment_success", order_id=order_id
+        ) + "?session_id={CHECKOUT_SESSION_ID}"
+
+        cancel_url = base_url + url_for(
+            "orders.payment_cancel", order_id=order_id
+        )
 
     result, status = create_checkout_session(
         order_id,
@@ -85,3 +103,19 @@ def payment_cancel(order_id):
     )
 
     return jsonify(result), status
+
+
+@orders_bp.route("/reserve/<int:listing_id>", methods=["POST"])
+@login_required
+def reserve(listing_id):
+    from ...order_manager import create_hold
+
+    result, status = create_hold(
+        listing_id,
+        current_user.id,
+    )
+
+    if status != 201:
+        return jsonify(result), status
+
+    return checkout(result["order_id"])
